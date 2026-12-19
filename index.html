@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qabil School Dashboard</title>
+  <style>
+    :root {
+      --ink: #182034;
+      --muted: #777f93;
+      --blue: #5569d8;
+      --navy: #18284d;
+      --panel: #fff;
+      --line: #edf0f5;
+      --teal: #57cdbf;
+      --yellow: #ffc95c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(circle at 82% 2%, #edf1ff 0, transparent 24rem),
+        radial-gradient(circle at 8% 92%, #e9f8f5 0, transparent 22rem),
+        #f4f6fb;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 238px 1fr; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh;
+      padding: 28px 18px 20px;
+      color: #fff;
+      background: linear-gradient(175deg,#1a3059 0%,#17284d 58%,#132340 100%);
+      border-right: 1px solid #26385e;
+      box-shadow:12px 0 40px #1a2d5512;
+    }
+    .brand { display:flex; align-items:center; gap:11px; padding:0 10px 27px; }
+    .brand-mark {
+      width:38px; height:38px; border-radius:11px;
+      display:grid; place-items:center;
+      background:#6578df;
+      font-weight:800; box-shadow:0 8px 18px #09132f55;
+    }
+    .brand strong { font-size:20px; letter-spacing:-.5px; }
+    .nav { display:flex; flex-direction:column; gap:7px; }
+    .nav button {
+      border:0; color:#bdc7df; background:transparent;
+      height:44px; border-radius:9px; padding:0 14px;
+      display:flex; align-items:center; gap:12px; text-align:left;
+      transition:.2s;
+    }
+    .nav button:hover, .nav button.active {
+      color:#fff; background:rgba(255,255,255,.11);
+    }
+    .nav button.active { box-shadow:inset 3px 0 #64ded2; }
+    .nav-icon { width:18px; text-align:center; }
+    .upgrade {
+      position:absolute; left:18px; right:18px; bottom:22px;
+      border:1px solid #ffffff12; border-radius:14px;
+      background:#ffffff0b; padding:14px;
+    }
+    .upgrade small { color:#bdc7df; }
+    .upgrade button {
+      width:100%; height:38px; margin-top:10px; border:0;
+      border-radius:9px; color:#17213b; background:#fff; font-weight:700;
+    }
+    main { min-width:0; max-width:1500px; width:100%; margin:auto; padding:16px 32px 40px; }
+    .topbar {
+      height:52px; display:flex; justify-content:flex-end; align-items:center;
+      gap:10px; position:relative; margin-bottom:8px;
+    }
+    .page-heading { margin-right:auto; }
+    .page-heading strong { display:block; font-size:20px; letter-spacing:-.4px; }
+    .page-heading small { color:var(--muted); }
+    .search {
+      width:250px; height:42px; border:1px solid #e3e7ef; border-radius:10px;
+      background:#fff; padding:0 14px 0 38px; color:var(--ink);
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23969db0' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:13px center;
+      outline:none;
+    }
+    .search:focus { border-color:#aeb8f7; box-shadow:0 0 0 3px #697cf91a; }
+    .icon-btn {
+      width:42px; height:42px; border:1px solid #e3e7ef; border-radius:10px;
+      background:#fff; color:#778098;
+    }
+    button:focus-visible, input:focus-visible {
+      outline:3px solid #8796ef55;
+      outline-offset:2px;
+    }
+    .avatar-small { width:40px; height:40px; border-radius:12px; object-fit:cover; background:#dfe5ff; }
+    .welcome {
+      min-height:150px; border-radius:19px; padding:25px 30px;
+      color:#fff; display:flex; justify-content:space-between; align-items:flex-start;
+      background:
+        radial-gradient(circle at 78% 30%,#9aaafc55 0,transparent 8rem),
+        linear-gradient(115deg,#17274e,#3a4f96 72%,#6879db);
+      box-shadow:0 20px 44px #26385f26;
+      border:1px solid #ffffff12;
+      position:relative; overflow:hidden;
+      animation:welcomeIn .65s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .welcome:after {
+      content:""; position:absolute; width:240px; height:240px; right:-55px; bottom:-155px;
+      border-radius:50%; background:#72d8ca55;
+      animation:orbFloat 7s ease-in-out infinite;
+    }
+    .welcome h1 { margin:4px 0 8px; font-size:29px; letter-spacing:-1px; }
+    .welcome p { margin:0; color:#d7deef; }
+    .date-box {
+      position:relative; z-index:1; min-width:160px; height:58px;
+      border:1px solid #ffffff22; border-radius:13px;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      background:#ffffff12; text-align:right;
+    }
+    .date-box strong { display:block; font-size:17px; }
+    .date-box span { color:#d9def0; font-size:12px; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:18px 0; }
+    .stat {
+      background:var(--panel); border:1px solid #edf0f6; border-radius:16px;
+      min-height:102px; padding:18px; display:flex; align-items:center; gap:13px;
+      box-shadow:0 9px 24px #31447408;
+      transition:transform .25s, box-shadow .25s;
+      animation:cardIn .55s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .stat:nth-child(1) { animation-delay:.08s; }
+    .stat:nth-child(2) { animation-delay:.16s; }
+    .stat:nth-child(3) { animation-delay:.24s; }
+    .stat:nth-child(4) { animation-delay:.32s; }
+    .stat:hover { transform:translateY(-5px); box-shadow:0 16px 32px #31447418; }
+    .stat-ico {
+      width:48px; height:48px; flex:none; border-radius:14px;
+      display:grid; place-items:center; font-size:21px;
+    }
+    .stat:nth-child(1) .stat-ico { background:#e9ecff; color:#6576df; }
+    .stat:nth-child(2) .stat-ico { background:#dff7f3; color:#3bb2a3; }
+    .stat:nth-child(3) .stat-ico { background:#fff1d9; color:#e9a93d; }
+    .stat:nth-child(4) .stat-ico { background:#ffe7eb; color:#df7286; }
+    .stat small { color:var(--muted); display:block; margin-bottom:5px; }
+    .stat strong { font-size:23px; }
+    .grid { display:grid; grid-template-columns:1.6fr 1fr; gap:18px; }
+    .panel {
+      background:var(--panel); border:1px solid #edf0f6; border-radius:16px;
+      box-shadow:0 9px 24px #31447408; padding:20px;
+      transition:transform .25s, box-shadow .25s;
+      animation:cardIn .6s cubic-bezier(.2,.75,.25,1) .28s both;
+    }
+    .panel:hover { transform:translateY(-3px); box-shadow:0 15px 34px #31447412; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .panel-head h2 { margin:0; font-size:17px; }
+    .panel-head a, .text-button { border:0; background:transparent; color:#697bdd; text-decoration:none; font-weight:700; }
+    .featured {
+      min-height:205px; border-radius:15px; color:#fff; padding:24px;
+      position:relative; overflow:hidden;
+      background:linear-gradient(120deg,#465a9f,#6f83db);
+      transition:transform .3s, box-shadow .3s;
+    }
+    .featured:hover { transform:translateY(-3px); box-shadow:0 18px 36px #304a8c38; }
+    .featured-art {
+      position:absolute; inset:0; opacity:.32;
+      background:
+        radial-gradient(circle at 78% 58%,#fff 0 3px,transparent 4px),
+        radial-gradient(circle at 70% 70%,#cfe9ff 0 24px,transparent 25px),
+        repeating-linear-gradient(135deg,transparent 0 15px,#ffffff16 16px 17px);
+      animation:artMove 12s ease-in-out infinite alternate;
+    }
+    .feature-tag { position:relative; display:inline-block; background:#ffce68; color:#725c28; border-radius:20px; padding:6px 10px; font-size:11px; font-weight:800; }
+    .feature-tag { animation:tagPulse 3s ease-in-out infinite; }
+    .featured h3 { position:relative; max-width:330px; margin:18px 0 6px; font-size:20px; }
+    .featured p { position:relative; color:#dde3f8; margin:0; font-size:13px; }
+    .big-avatar {
+      position:absolute; right:22px; bottom:-8px; width:145px; height:145px;
+      border-radius:50%; object-fit:cover; border:7px solid #ffffff20;
+      animation:avatarFloat 4.5s ease-in-out infinite;
+    }
+    .student-list { display:flex; flex-direction:column; }
+    .student {
+      display:grid; grid-template-columns:42px 1fr auto; align-items:center; gap:11px;
+      min-height:58px; border-bottom:1px solid var(--line);
+      transition:transform .2s, background .2s;
+    }
+    .student:hover { transform:translateX(5px); }
+    .student:last-child { border-bottom:0; }
+    .student-avatar { width:40px; height:40px; border-radius:12px; background:#edf0ff; display:grid; place-items:center; font-weight:800; color:#6375ce; }
+    .student strong { display:block; font-size:13px; }
+    .student small { color:var(--muted); }
+    .pill { padding:5px 8px; border-radius:20px; font-size:10px; font-weight:800; background:#e7f7f4; color:#3ba99b; }
+    .lower { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; }
+    .chart { height:130px; display:flex; align-items:flex-end; gap:18px; border-bottom:1px solid #edf0f7; padding:10px 10px 0; }
+    .bar { flex:1; height:100%; display:flex; align-items:flex-end; }
+    .bar span { width:100%; min-height:12px; border-radius:7px 7px 0 0; background:linear-gradient(#7989ea,#aeb7ef); }
+    .bar span { transform-origin:bottom; animation:barGrow 1s cubic-bezier(.2,.75,.25,1) .5s both; }
+    .bar:nth-child(even) span { background:linear-gradient(#67cfc1,#addfd8); }
+    .chart-labels { display:flex; justify-content:space-around; color:var(--muted); font-size:11px; padding-top:7px; }
+    .notice { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); }
+    .notice { transition:transform .2s, background .2s; border-radius:8px; }
+    .notice:hover { transform:translateX(4px); background:#fafbff; }
+    .notice:last-child { border:0; }
+    .notice-ico { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:#eef1ff; }
+    .notice strong { display:block; font-size:12px; }
+    .notice small { color:var(--muted); }
+    .toast {
+      position:fixed; right:24px; bottom:24px; transform:translateY(100px);
+      background:#17284d; color:#fff; border-radius:11px; padding:12px 16px;
+      box-shadow:0 14px 35px #17284d33; transition:.3s; z-index:20;
+    }
+    .toast.show { transform:translateY(0); }
+    .profiles-section {
+      margin-top:18px; padding:22px;
+      background:var(--panel); border:1px solid #edf0f5; border-radius:16px;
+      box-shadow:0 9px 24px #31447408;
+    }
+    .profiles-grid {
+      display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:12px;
+    }
+    .profile-card {
+      position:relative; min-width:0; text-align:center;
+      padding:16px 8px 13px; border:1px solid #edf0f5; border-radius:14px;
+      background:#fff; transition:transform .25s, box-shadow .25s, border-color .25s;
+      animation:cardIn .55s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .profile-card:nth-child(2n) { animation-delay:.08s; }
+    .profile-card:nth-child(3n) { animation-delay:.16s; }
+    .profile-card:hover { transform:translateY(-6px); border-color:#cfd6f6; box-shadow:0 16px 30px #34477916; }
+    .profile-card.featured-profile {
+      background:linear-gradient(145deg,#fff 0%,#f0f3ff 100%);
+      border:2px solid #7183de; box-shadow:0 14px 34px #5266c526;
+    }
+    .profile-card.featured-profile:before {
+      content:"TOP STUDENT"; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+      white-space:nowrap; padding:5px 9px; border-radius:20px;
+      background:#ffca5f; color:#69501d; font-size:8px; font-weight:900; letter-spacing:.6px;
+    }
+    .profile-photo {
+      width:58px; height:58px; margin:0 auto 9px; border-radius:18px;
+      display:grid; place-items:center; font-size:16px; font-weight:900;
+      background:linear-gradient(145deg,#edf0ff,#dce3ff); color:#5e70c7;
+      box-shadow:0 8px 18px #5368c518;
+    }
+    .profile-card.featured-profile .profile-photo {
+      width:68px; height:68px; border-radius:22px;
+      background:linear-gradient(145deg,#6578df,#91a0ef); color:#fff;
+    }
+    .profile-card strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+    .profile-card small { display:block; margin-top:4px; color:var(--muted); font-size:10px; }
+    .profile-score { display:inline-block; margin-top:8px; color:#3c9e91; background:#e8f7f4; border-radius:20px; padding:4px 7px; font-size:9px; font-weight:800; }
+    .nav button, .icon-btn, .text-button, .student-avatar, .pill {
+      transition:transform .2s, background .2s, color .2s, box-shadow .2s;
+    }
+    .icon-btn:hover { transform:translateY(-3px) rotate(-5deg); box-shadow:0 8px 18px #5368c51a; }
+    .text-button:hover { transform:translateX(3px); }
+    .nav button:active, .icon-btn:active { transform:scale(.94); }
+    @keyframes welcomeIn {
+      from { opacity:0; transform:translateY(-18px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform:translateY(20px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    @keyframes orbFloat {
+      0%,100% { transform:translate(0,0) scale(1); }
+      50% { transform:translate(-28px,-18px) scale(1.08); }
+    }
+    @keyframes artMove {
+      from { transform:translate(-8px,-5px) scale(1); }
+      to { transform:translate(12px,8px) scale(1.08); }
+    }
+    @keyframes tagPulse {
+      0%,100% { box-shadow:0 0 0 0 #ffcf6755; }
+      50% { box-shadow:0 0 0 7px #ffcf6700; }
+    }
+    @keyframes avatarFloat {
+      0%,100% { transform:translateY(0) rotate(-2deg); }
+      50% { transform:translateY(-9px) rotate(3deg); }
+    }
+    @keyframes barGrow {
+      from { transform:scaleY(0); }
+      to { transform:scaleY(1); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after {
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+        scroll-behavior:auto !important;
+        transition-duration:.01ms !important;
+      }
+    }
+    @media(max-width:1000px) {
+      .app { grid-template-columns:78px 1fr; }
+      .brand strong, .nav button span:last-child, .upgrade { display:none; }
+      .brand { justify-content:center; padding-left:0; padding-right:0; }
+      .nav button { justify-content:center; padding:0; }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .profiles-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    }
+    @media(max-width:760px) {
+      .app { display:block; }
+      .sidebar { position:fixed; z-index:10; height:66px; width:100%; bottom:0; top:auto; padding:8px; }
+      .brand { display:none; }
+      .nav { height:50px; flex-direction:row; justify-content:space-around; }
+      .nav button { width:52px; }
+      main { padding:10px 14px 86px; }
+      .topbar { justify-content:space-between; }
+      .search { width:min(220px,55vw); }
+      .welcome { min-height:170px; padding:22px; }
+      .welcome h1 { font-size:23px; }
+      .date-box { min-width:58px; width:58px; height:58px; }
+      .date-box span, .date-box strong { display:none; }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .grid { grid-template-columns:1fr; }
+      .lower { grid-template-columns:1fr; }
+      .student:nth-child(n+4) { display:none; }
+      .profiles-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">Q</div><strong>Qabil School</strong></div>
+      <nav class="nav">
+        <button class="active"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
+        <button><span class="nav-icon">◫</span><span>Students</span></button>
+        <button><span class="nav-icon">▤</span><span>Classes</span></button>
+        <button><span class="nav-icon">♧</span><span>Teachers</span></button>
+        <button><span class="nav-icon">▥</span><span>Attendance</span></button>
+        <button><span class="nav-icon">▱</span><span>Reports</span></button>
+        <button><span class="nav-icon">⚙</span><span>Settings</span></button>
+      </nav>
+      <div class="upgrade"><small>Unlock more features</small><button id="upgradeBtn">Upgrade plan</button></div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="page-heading">
+          <strong>Dashboard</strong>
+          <small>School overview</small>
+        </div>
+        <input id="search" class="search" type="search" placeholder="Search students...">
+        <button class="icon-btn" id="notifyBtn" title="Notifications">♢</button>
+        <button class="icon-btn" id="themeBtn" title="Theme">◐</button>
+        <div class="avatar-small" style="display:grid;place-items:center;font-weight:800;color:#6172ca">AM</div>
+      </header>
+
+      <section class="welcome">
+        <div>
+          <small>Welcome back</small>
+          <h1>Good morning, Alex!</h1>
+          <p>Here is what is happening in your school today.</p>
+        </div>
+        <div class="date-box"><span style="font-size:22px">◷</span><div><strong id="dayName">Friday</strong><span id="dateLabel">19 Dec 2026</span></div></div>
+      </section>
+
+      <section class="stats">
+        <article class="stat"><div class="stat-ico">♙</div><div><small>Students</small><strong>1,248</strong></div></article>
+        <article class="stat"><div class="stat-ico">⌂</div><div><small>Classes</small><strong>42</strong></div></article>
+        <article class="stat"><div class="stat-ico">♧</div><div><small>Teachers</small><strong>86</strong></div></article>
+        <article class="stat"><div class="stat-ico">✓</div><div><small>Attendance</small><strong>94.8%</strong></div></article>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="panel-head"><h2>Featured Student</h2><button class="text-button">View profile →</button></div>
+          <div class="featured">
+            <div class="featured-art"></div>
+            <span class="feature-tag">★ Student of the Month</span>
+            <h3>Emma Richardson</h3>
+            <p>Grade 8 · Science &amp; Mathematics</p>
+            <div class="big-avatar" style="display:grid;place-items:end center;font-size:70px;color:#e7ecff">◎</div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Recent Students</h2><button class="text-button">View all</button></div>
+          <div class="student-list" id="studentList">
+            <div class="student" data-name="sophie martin"><div class="student-avatar">SM</div><div><strong>Sophie Martin</strong><small>Grade 7 · A</small></div><span class="pill">New</span></div>
+            <div class="student" data-name="liam brown"><div class="student-avatar" style="color:#c78c39;background:#fff3df">LB</div><div><strong>Liam Brown</strong><small>Grade 9 · B</small></div><span class="pill">New</span></div>
+            <div class="student" data-name="mia davis"><div class="student-avatar" style="color:#bd6d82;background:#ffeaf0">MD</div><div><strong>Mia Davis</strong><small>Grade 6 · A</small></div><span class="pill">New</span></div>
+          </div>
+        </article>
+
+        <div class="lower">
+          <article class="panel">
+            <div class="panel-head"><h2>Weekly Attendance</h2><button class="text-button">This week⌄</button></div>
+            <div class="chart">
+              <div class="bar"><span style="height:72%"></span></div><div class="bar"><span style="height:88%"></span></div>
+              <div class="bar"><span style="height:64%"></span></div><div class="bar"><span style="height:92%"></span></div>
+              <div class="bar"><span style="height:78%"></span></div>
+            </div>
+            <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Announcements</h2><button class="text-button">View all</button></div>
+            <div class="notice"><div class="notice-ico">◷</div><div><strong>Parent-Teacher meeting</strong><small>Tomorrow · 10:00 AM</small></div></div>
+            <div class="notice"><div class="notice-ico" style="background:#fff3df">★</div><div><strong>Science fair submissions</strong><small>Due by Friday</small></div></div>
+            <div class="notice"><div class="notice-ico" style="background:#e7f7f4">✓</div><div><strong>Exam schedule published</strong><small>Grade 8–10</small></div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="profiles-section" id="profilesSection">
+        <div class="panel-head">
+          <div><h2 style="margin-bottom:4px">Student Directory</h2><small style="color:var(--muted)">18 active student profiles</small></div>
+          <button class="text-button">View full directory →</button>
+        </div>
+        <div class="profiles-grid" id="profilesGrid">
+          <article class="profile-card featured-profile" data-name="emma richardson"><div class="profile-photo">ER</div><strong>Emma Richardson</strong><small>Grade 8 · Science</small><span class="profile-score">98% Average</span></article>
+          <article class="profile-card" data-name="sophie martin"><div class="profile-photo">SM</div><strong>Sophie Martin</strong><small>Grade 7 · Arts</small><span class="profile-score">91% Average</span></article>
+          <article class="profile-card" data-name="liam brown"><div class="profile-photo" style="color:#a8762d;background:#fff1d9">LB</div><strong>Liam Brown</strong><small>Grade 9 · Maths</small><span class="profile-score">89% Average</span></article>
+          <article class="profile-card" data-name="mia davis"><div class="profile-photo" style="color:#b45d75;background:#ffe8ef">MD</div><strong>Mia Davis</strong><small>Grade 6 · English</small><span class="profile-score">94% Average</span></article>
+          <article class="profile-card" data-name="noah wilson"><div class="profile-photo" style="color:#3e9d91;background:#def6f2">NW</div><strong>Noah Wilson</strong><small>Grade 8 · History</small><span class="profile-score">87% Average</span></article>
+          <article class="profile-card" data-name="ava thomas"><div class="profile-photo" style="color:#8a67bd;background:#f1eaff">AT</div><strong>Ava Thomas</strong><small>Grade 7 · Biology</small><span class="profile-score">92% Average</span></article>
+          <article class="profile-card" data-name="ethan lee"><div class="profile-photo" style="color:#447cb5;background:#e4effa">EL</div><strong>Ethan Lee</strong><small>Grade 9 · Physics</small><span class="profile-score">90% Average</span></article>
+          <article class="profile-card" data-name="isabella king"><div class="profile-photo" style="color:#ca7181;background:#ffecef">IK</div><strong>Isabella King</strong><small>Grade 6 · Arts</small><span class="profile-score">88% Average</span></article>
+          <article class="profile-card" data-name="lucas green"><div class="profile-photo" style="color:#6e9343;background:#edf7df">LG</div><strong>Lucas Green</strong><small>Grade 8 · Maths</small><span class="profile-score">93% Average</span></article>
+          <article class="profile-card" data-name="amelia hall"><div class="profile-photo" style="color:#a36a8c;background:#f8eaf2">AH</div><strong>Amelia Hall</strong><small>Grade 7 · English</small><span class="profile-score">86% Average</span></article>
+          <article class="profile-card" data-name="henry young"><div class="profile-photo" style="color:#b17c39;background:#fff0dc">HY</div><strong>Henry Young</strong><small>Grade 9 · History</small><span class="profile-score">85% Average</span></article>
+          <article class="profile-card" data-name="harper allen"><div class="profile-photo" style="color:#6473b7;background:#e9edff">HA</div><strong>Harper Allen</strong><small>Grade 6 · Biology</small><span class="profile-score">90% Average</span></article>
+          <article class="profile-card" data-name="jackson scott"><div class="profile-photo" style="color:#4e9c88;background:#e1f5ef">JS</div><strong>Jackson Scott</strong><small>Grade 8 · Physics</small><span class="profile-score">91% Average</span></article>
+          <article class="profile-card" data-name="ella baker"><div class="profile-photo" style="color:#b16e91;background:#f8eaf1">EB</div><strong>Ella Baker</strong><small>Grade 7 · Maths</small><span class="profile-score">89% Average</span></article>
+          <article class="profile-card" data-name="sebastian hill"><div class="profile-photo" style="color:#5e82a9;background:#e7f0fa">SH</div><strong>Sebastian Hill</strong><small>Grade 9 · Science</small><span class="profile-score">94% Average</span></article>
+          <article class="profile-card" data-name="lily cooper"><div class="profile-photo" style="color:#8d7399;background:#f3ebf6">LC</div><strong>Lily Cooper</strong><small>Grade 6 · English</small><span class="profile-score">92% Average</span></article>
+          <article class="profile-card" data-name="jack rivera"><div class="profile-photo" style="color:#a76b4c;background:#f8ede7">JR</div><strong>Jack Rivera</strong><small>Grade 8 · History</small><span class="profile-score">87% Average</span></article>
+          <article class="profile-card" data-name="zoe mitchell"><div class="profile-photo" style="color:#5d8a75;background:#e7f3ec">ZM</div><strong>Zoe Mitchell</strong><small>Grade 7 · Biology</small><span class="profile-score">95% Average</span></article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast">Opening notifications</div>
+
+  <script>
+    const toast = document.getElementById("toast");
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+    document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll(".nav button").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+      showToast(button.innerText.trim() + " opened");
+    }));
+    document.getElementById("notifyBtn").addEventListener("click", () => showToast("You have 3 new notifications"));
+    document.getElementById("upgradeBtn").addEventListener("click", () => showToast("Upgrade options opened"));
+    document.getElementById("themeBtn").addEventListener("click", () => showToast("Theme switcher ready"));
+    document.getElementById("search").addEventListener("input", event => {
+      const query = event.target.value.toLowerCase();
+      document.querySelectorAll(".student").forEach(student => {
+        student.style.display = student.dataset.name.includes(query) ? "grid" : "none";
+      });
+      document.querySelectorAll(".profile-card").forEach(profile => {
+        profile.style.display = profile.dataset.name.includes(query) ? "block" : "none";
+      });
+    });
+    const now = new Date();
+    document.getElementById("dayName").textContent = now.toLocaleDateString("en-US", {weekday:"long"});
+    document.getElementById("dateLabel").textContent = now.toLocaleDateString("en-US", {day:"2-digit", month:"short", year:"numeric"});
+  </script>
+</body>
+</html>
